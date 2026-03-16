@@ -1,0 +1,31 @@
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023
+
+# Update system and install Node.js 20
+RUN dnf update -y && \
+    dnf install -y nodejs npm shadow-utils && \
+    dnf clean all
+
+# Create non-root user
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY --chown=appuser:appuser package*.json ./
+
+# Install production dependencies only
+RUN npm install --only=production && \
+    npm cache clean --force
+
+# Copy application code
+COPY --chown=appuser:appuser index.js ./
+
+# Switch to non-root user
+USER appuser
+
+# Expose application port
+EXPOSE 3003
+
+# Start the application
+CMD ["node", "index.js"]
