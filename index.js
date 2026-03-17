@@ -1,6 +1,6 @@
 const express = require("express");
 const app = express();
-const PORT = 3003;
+const PORT = process.env.PORT || 3003;
 
 app.get("/health", (req, res) => res.json({ service: "service-3", status: "ok" }));
 
